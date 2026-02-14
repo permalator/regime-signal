@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: regime-signal-postgres
+    environment:
+      POSTGRES_USER: regimesignal
+      POSTGRES_PASSWORD: regimesignal123
+      POSTGRES_DB: regime_signal
+    ports:
+      - "5434:5432"
+    volumes:
+      - regimesignal_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U regimesignal"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: regime-signal-redis
+    ports:
+      - "6381:6379"
+    volumes:
+      - regimesignal_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: regime-signal-api
+    environment:
+      DATABASE_URL: postgresql://regimesignal:regimesignal123@postgres:5432/regime_signal
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-key}
+      DEBUG: "False"
+    ports:
+      - "8003:8003"
+    volumes:
+      - ./logs:/app/logs
+      - ./cache:/app/cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  regimesignal_postgres_data:
+  regimesignal_redis_data:

@@ -1,0 +1,63 @@
+[tool.poetry]
+name = "regime-signal"
+version = "0.1.0"
+description = "Market regime detection service using LangChain agents to analyze volatility, trends, and liquidity patterns"
+authors = ["Permalator <contact@permalator.com>"]
+readme = "README.md"
+license = "MIT"
+packages = [{include = "regime_signal"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.115.0"
+uvicorn = {extras = ["standard"], version = "^0.32.0"}
+pydantic = "^2.10.0"
+pydantic-settings = "^2.6.0"
+sqlalchemy = "^2.0.36"
+asyncpg = "^0.30.0"
+alembic = "^1.14.0"
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+tenacity = "^9.0.0"
+python-multipart = "^0.0.12"
+redis = {extras = ["hiredis"], version = "^5.2.0", optional = true}
+numpy = "^2.0.0"
+pandas = "^2.2.0"
+statsmodels = "^0.14.0"
+scipy = "^1.13.0"
+ccxt = {extras = ["async"], version = "^4.4.0"}
+websockets = "^13.0.0"
+langchain = "^0.3.0"
+langchain-openai = "^0.2.0"
+python-json-logger = "^2.0.7"
+openai = "^1.0.0"
+anthropic = "^0.18.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.3.0"
+pytest-asyncio = "^0.24.0"
+httpx = "^0.28.0"
+pytest-cov = "^6.0.0"
+ruff = "^0.8.0"
+mypy = "^1.13.0"
+
+[tool.poetry.extras]
+redis = ["redis"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
